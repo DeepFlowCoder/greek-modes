@@ -1,6 +1,8 @@
 # OS
 .DS_Store
 Thumbs.db
+Desktop.ini
+._*
 
 # Editors
 *.swp
@@ -8,6 +10,30 @@ Thumbs.db
 *~
 .vscode/
 .idea/
+*.sublime-project
+*.sublime-workspace
 
-# Misc
+# Environment & secrets
+.env
+.env.*
+*.pem
+*.key
+*.cert
+
+# Dependencies (if ever added)
+node_modules/
+package-lock.json
+yarn.lock
+
+# Build artifacts
+dist/
+build/
+*.map
+
+# Logs
 *.log
+npm-debug.log*
+
+# System
+*.pid
+*.seed
