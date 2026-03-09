@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Greek Modes" />
+<title>Greek Modes — Piano Laboratory</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #0d0d0f; overflow: hidden; }
+  #root { height: 100%; }
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
+  button { -webkit-tap-highlight-color: transparent; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useRef } = React;
+
+const MODES = [
+  {
+    name: "Ionian", number: "I", altName: "Major Scale",
+    semitones: [0,2,4,5,7,9,11],
+    intervals: ["W","W","H","W","W","W","H"],
+    degrees: ["1","2","3","4","5","6","7"],
+    characteristic: [4],
+    characteristicNote: "Major 3rd (E)",
+    color: "#F5C842", darkColor: "#B8960E",
+    feel: "Bright · Resolved · Triumphant",
+    description: "The foundation of Western music. Every other mode is understood in relation to Ionian. Its bright, stable quality comes from the natural major 3rd and major 7th pulling towards the tonic.",
+    emotionalColor: "Sunlight through a window — confident, complete, at rest.",
+    chords: ["Cmaj7","Dm7","Em7","Fmaj7","G7","Am7","Bø"],
+    progression: "Cmaj7 → Fmaj7 → G7 → Cmaj7",
+    progressionMood: "Classic resolution — the backbone of pop and classical",
+    exercises: [
+      "Play C Ionian ascending and descending, hands separately, then together",
+      "Practice in contrary motion: right hand goes up as left goes down",
+      "Improvise over a Cmaj7 vamp — notice how every note feels 'safe'",
+      "Play the I–IV–V–I progression (C–F–G–C) and feel the natural cadence"
+    ],
+    songs: ["Happy Birthday","Twinkle Twinkle Little Star","Canon in D (Pachelbel)","Let It Be (Beatles)"],
+    parentScale: "The parent — all modes derive from it",
+    listenFor: "The major 7th (B) creating a strong pull back to C"
+  },
+  {
+    name: "Dorian", number: "II", altName: "Minor + raised 6th",
+    semitones: [0,2,3,5,7,9,10],
+    intervals: ["W","H","W","W","W","H","W"],
+    degrees: ["1","2","♭3","4","5","6","♭7"],
+    characteristic: [9],
+    characteristicNote: "Natural 6th (A) — the 'Dorian note'",
+    color: "#4ECDC4", darkColor: "#2A9D8F",
+    feel: "Soulful · Jazzy · Minor with Hope",
+    description: "Dorian is the 'optimistic minor'. It has the minor 3rd and flat 7th giving it a dark color, but the raised natural 6th lifts it — preventing the heaviness of pure natural minor.",
+    emotionalColor: "The blues after the rain — melancholy but moving forward.",
+    chords: ["Cm7","Dm7","E♭maj7","F7","Gm7","Aø","B♭maj7"],
+    progression: "Cm7 → F7 → Cm7",
+    progressionMood: "The i–IV vamp — modal jazz essential",
+    exercises: [
+      "Compare C natural minor (Aeolian) vs C Dorian — focus on the A♭ vs A difference",
+      "Play Cm7 → F7 → Cm7 repeatedly; feel how F7 brightens the progression",
+      "Improvise over a Cm7 chord — emphasize the A natural for a 'Dorian flavor'",
+      "Practice the characteristic lick: G–A–B♭–C (5th–raised 6th–♭7–octave)"
+    ],
+    songs: ["So What (Miles Davis)","Oye Como Va (Santana)","Scarborough Fair","Another Brick in the Wall (Pink Floyd)"],
+    parentScale: "Built on the 2nd degree of B♭ major",
+    listenFor: "The A natural (raised 6th) — remove it and it becomes Aeolian"
+  },
+  {
+    name: "Phrygian", number: "III", altName: "Minor + flat 2nd",
+    semitones: [0,1,3,5,7,8,10],
+    intervals: ["H","W","W","W","H","W","W"],
+    degrees: ["1","♭2","♭3","4","5","♭6","♭7"],
+    characteristic: [1],
+    characteristicNote: "Flat 2nd (D♭) — the 'Spanish note'",
+    color: "#E07A5F", darkColor: "#C1440E",
+    feel: "Dark · Exotic · Flamenco",
+    description: "Phrygian begins with a half-step — the smallest interval possible — creating an immediate sense of tension and darkness. The flat 2nd is its defining sound, giving it a Spanish, Middle Eastern, or even sinister quality.",
+    emotionalColor: "A dark alleyway in a midnight city — tension without resolution.",
+    chords: ["Cm","D♭maj7","E♭m7","Fm7","G♭maj7","A♭7","B♭m7"],
+    progression: "Cm → D♭ → Cm",
+    progressionMood: "The i–♭II vamp — instant Phrygian character",
+    exercises: [
+      "Play just the first two notes C–D♭ repeatedly and internalize that half-step tension",
+      "Practice the i–♭II movement: Cm → D♭ → Cm until it feels natural",
+      "Compare Phrygian vs Aeolian starting on C — one note difference (D♭ vs D)",
+      "Try a flamenco-style run: E–F–G–A–B♭–C using E Phrygian (natural fingering)"
+    ],
+    songs: ["White Zombie - More Human Than Human","Metallica - Wherever I May Roam","Andalusian Cadence (flamenco)","Star Wars Imperial March"],
+    parentScale: "Built on the 3rd degree of A♭ major",
+    listenFor: "That instant half-step between root and 2nd — it defines everything"
+  },
+  {
+    name: "Lydian", number: "IV", altName: "Major + sharp 4th",
+    semitones: [0,2,4,6,7,9,11],
+    intervals: ["W","W","W","H","W","W","H"],
+    degrees: ["1","2","3","♯4","5","6","7"],
+    characteristic: [6],
+    characteristicNote: "Sharp 4th (F♯) — the 'floating note'",
+    color: "#A8DADC", darkColor: "#4A9FA3",
+    feel: "Dreamy · Ethereal · Floating",
+    description: "Lydian sounds like the major scale with a twist of magic. The raised 4th (#4) removes the natural half-step between 4th and 5th, giving a floating, unresolved, dreamlike quality.",
+    emotionalColor: "Looking up at stars from a field — vast, open, slightly unreal.",
+    chords: ["Cmaj7♯11","D7","Em7","F♯ø","Gmaj7","Am7","Bm7"],
+    progression: "Cmaj7 → D → Cmaj7",
+    progressionMood: "The I–II major shimmer — instantly cinematic",
+    exercises: [
+      "Compare C Ionian vs C Lydian — focus only on the F vs F♯ difference",
+      "Play Cmaj7 → D (major) → Cmaj7 and feel the Lydian shimmer",
+      "Improvise over Cmaj7♯11 — lean into the F♯ to create tension",
+      "Practice the characteristic movement: E–F♯–G (3rd–♯4th–5th) as a melodic motif"
+    ],
+    songs: ["The Simpsons Theme","Flying (Beatles)","E.T. Theme (John Williams)","Nights in White Satin (Moody Blues)"],
+    parentScale: "Built on the 4th degree of G major",
+    listenFor: "The F♯ creating a tritone with C — both magical AND unstable"
+  },
+  {
+    name: "Mixolydian", number: "V", altName: "Major + flat 7th",
+    semitones: [0,2,4,5,7,9,10],
+    intervals: ["W","W","H","W","W","H","W"],
+    degrees: ["1","2","3","4","5","6","♭7"],
+    characteristic: [10],
+    characteristicNote: "Flat 7th (B♭) — the 'bluesy note'",
+    color: "#F4A261", darkColor: "#D4711A",
+    feel: "Bluesy · Rocking · Unresolved Major",
+    description: "Mixolydian is the major scale that refuses to fully resolve. The flat 7th prevents the leading tone that pulls back to the tonic, creating a bluesy, rocking energy. It's everywhere in blues, rock, and folk.",
+    emotionalColor: "A campfire at dusk — warm and major, but restless.",
+    chords: ["C7","Dm7","Eø","Fmaj7","Gm7","Am7","B♭maj7"],
+    progression: "C7 → B♭ → F → C7",
+    progressionMood: "The I7–♭VII–IV loop — rock and blues foundation",
+    exercises: [
+      "Compare C major to C Mixolydian — notice only the B♭ changes",
+      "Play C7 (dominant 7th) and feel how the B♭ creates that 'unfinished' sound",
+      "Vamp on C7 → B♭ → F → C7 and improvise freely",
+      "Practice the signature lick: C–D–E–F–G–A–B♭–C then try bending the B♭"
+    ],
+    songs: ["Norwegian Wood (Beatles)","Sweet Home Chicago (blues)","Old Time Rock n Roll (Seger)","Clocks (Coldplay)"],
+    parentScale: "Built on the 5th degree of F major",
+    listenFor: "The B♭ colliding with the major 3rd E — that's the blues tension"
+  },
+  {
+    name: "Aeolian", number: "VI", altName: "Natural Minor Scale",
+    semitones: [0,2,3,5,7,8,10],
+    intervals: ["W","H","W","W","H","W","W"],
+    degrees: ["1","2","♭3","4","5","♭6","♭7"],
+    characteristic: [8],
+    characteristicNote: "Flat 6th (A♭) — darker than Dorian",
+    color: "#9B89B4", darkColor: "#6B5A8A",
+    feel: "Melancholic · Emotional · Timeless",
+    description: "Natural minor — the most widely used mode after Ionian. The flat 3rd, 6th, and 7th combine to create emotional depth. Unlike Dorian, the flat 6th prevents any sense of optimism.",
+    emotionalColor: "Autumn leaves falling — beautiful sadness, fully felt.",
+    chords: ["Cm","Dø","E♭maj7","Fm","Gm","A♭maj7","B♭7"],
+    progression: "Cm → A♭ → E♭ → B♭",
+    progressionMood: "The i–♭VI–♭III–♭VII — the most used rock/pop minor loop",
+    exercises: [
+      "Play C natural minor scale and sing each note — this is the emotional anchor",
+      "Compare C Dorian vs C Aeolian: only the A♭ vs A changes — hear the difference",
+      "Practice the i–♭VI–♭III–♭VII progression until it's automatic",
+      "Improvise over Cm — try to express a specific emotion through note choice"
+    ],
+    songs: ["Stairway to Heaven (Led Zeppelin)","Nothing Else Matters (Metallica)","Mad World (Tears for Fears)","All of Me (Billie Holiday)"],
+    parentScale: "Built on the 6th degree of E♭ major",
+    listenFor: "The A♭ — one note darker than Dorian, one note heavier"
+  },
+  {
+    name: "Locrian", number: "VII", altName: "Diminished Minor",
+    semitones: [0,1,3,5,6,8,10],
+    intervals: ["H","W","W","H","W","W","W"],
+    degrees: ["1","♭2","♭3","4","♭5","♭6","♭7"],
+    characteristic: [6],
+    characteristicNote: "Flat 5th (G♭) — the 'unstable' tritone",
+    color: "#B5838D", darkColor: "#8A4A56",
+    feel: "Unstable · Dissonant · Rarely Used",
+    description: "Locrian is the theoretical outsider. Its tonic chord is diminished (not minor or major), making it nearly impossible to establish a stable tonal center. Its flat 2nd and flat 5th create a tritone from the root.",
+    emotionalColor: "A dream that doesn't end well — unresolved, unsettled, suspended.",
+    chords: ["Cø","D♭maj7","E♭m7","Fm7","G♭maj7","A♭m7","B♭m7"],
+    progression: "Cø → D♭ → E♭m → D♭",
+    progressionMood: "Rarely resolved — used for color, not as a key center",
+    exercises: [
+      "Play C Locrian and feel how the C chord (Cø) has no stable resting point",
+      "Compare Phrygian to Locrian starting on C — only the G♭ vs G changes",
+      "Practice the diminished arpeggio: C–E♭–G♭ (Cø triad) to internalize the flat 5th",
+      "Study how composers 'escape' Locrian: they usually land on ♭II (D♭) as resolution"
+    ],
+    songs: ["YYZ - Rush (Locrian riff)","Army of Darkness theme","Locrian sections in Opeth","Used in film scores for horror/dread"],
+    parentScale: "Built on the 7th degree of D♭ major",
+    listenFor: "The C–G♭ tritone — the most dissonant interval in Western music"
+  }
+];
+
+const NOTE_NAMES = ["C","C♯","D","E♭","E","F","F♯","G","A♭","A","B♭","B"];
+const WHITE_KEYS = [0,2,4,5,7,9,11];
+const BLACK_KEYS = [1,3,6,8,10];
+const BLACK_KEY_POS = {1:0.6, 3:1.6, 6:3.6, 8:4.6, 10:5.6};
+
+function Piano({ mode }) {
+  const scaleSet = new Set(mode.semitones);
+  const charSet = new Set(mode.characteristic);
+  return (
+    <div style={{position:"relative",height:"120px",userSelect:"none"}}>
+      <div style={{display:"flex",height:"100%",gap:"2px"}}>
+        {WHITE_KEYS.map((s) => {
+          const inScale = scaleSet.has(s);
+          const isChar = charSet.has(s);
+          const isRoot = s === 0;
+          return (
+            <div key={s} style={{
+              flex:1, borderRadius:"0 0 7px 7px",
+              border:"1.5px solid #222",
+              background: isRoot ? mode.color : isChar ? mode.color+"BB" : inScale ? "#ddddc8" : "#181818",
+              display:"flex", alignItems:"flex-end", justifyContent:"center",
+              paddingBottom:"6px", position:"relative",
+              boxShadow: inScale ? `0 0 8px ${mode.color}44` : "none"
+            }}>
+              {inScale && <span style={{fontSize:"9px",fontWeight:700,color:isRoot||isChar?"#000":"#444",fontFamily:"monospace"}}>{NOTE_NAMES[s]}</span>}
+              {isChar && <div style={{position:"absolute",top:"5px",width:"7px",height:"7px",borderRadius:"50%",background:mode.darkColor}} />}
+            </div>
+          );
+        })}
+      </div>
+      <div style={{position:"absolute",top:0,left:0,right:0,height:"58%",pointerEvents:"none"}}>
+        {BLACK_KEYS.map((s) => {
+          const inScale = scaleSet.has(s);
+          const isChar = charSet.has(s);
+          const pos = BLACK_KEY_POS[s];
+          return (
+            <div key={s} style={{
+              position:"absolute",
+              left:`calc(${(pos/7)*100}% + 1px)`,
+              width:`${(0.6/7)*100}%`,
+              height:"100%",
+              background: isChar ? mode.color : inScale ? "#3a4a3a" : "#111",
+              borderRadius:"0 0 4px 4px",
+              border:"1.5px solid #000",
+              zIndex:2,
+              boxShadow: inScale ? `0 2px 8px ${mode.color}55` : "0 2px 4px rgba(0,0,0,0.6)",
+              display:"flex", alignItems:"flex-end", justifyContent:"center", paddingBottom:"3px"
+            }}>
+              {inScale && <span style={{fontSize:"6px",fontWeight:700,color:isChar?"#000":"#aaa",fontFamily:"monospace",writingMode:"vertical-rl",transform:"rotate(180deg)"}}>{NOTE_NAMES[s]}</span>}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function IntervalBar({ mode }) {
+  return (
+    <div style={{display:"flex",gap:"4px",alignItems:"center",flexWrap:"wrap"}}>
+      {mode.semitones.map((s,i) => (
+        <div key={i} style={{display:"flex",alignItems:"center",gap:"4px"}}>
+          <div style={{
+            width:"34px",height:"34px",borderRadius:"7px",
+            background: mode.characteristic.includes(s) ? mode.color : "rgba(255,255,255,0.07)",
+            border:`1.5px solid ${mode.characteristic.includes(s) ? mode.color : "rgba(255,255,255,0.13)"}`,
+            display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:"1px"
+          }}>
+            <span style={{fontSize:"10px",fontWeight:700,color:mode.characteristic.includes(s)?"#000":"rgba(255,255,255,0.9)",fontFamily:"monospace"}}>{NOTE_NAMES[s]}</span>
+            <span style={{fontSize:"8px",color:mode.characteristic.includes(s)?"#000":"rgba(255,255,255,0.4)",fontFamily:"monospace"}}>{mode.degrees[i]}</span>
+          </div>
+          {i < mode.semitones.length-1 && (
+            <span style={{fontSize:"9px",fontWeight:700,color:mode.intervals[i]==="H"?"#ff6b6b":"rgba(255,255,255,0.25)",fontFamily:"monospace",minWidth:"10px",textAlign:"center"}}>{mode.intervals[i]}</span>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function App() {
+  const [modeIdx, setModeIdx] = useState(0);
+  const [tab, setTab] = useState("overview");
+  const mode = MODES[modeIdx];
+  const tabs = ["overview","exercises","chords","compare"];
+
+  const card = (children, extra={}) => (
+    <div style={{background:"rgba(255,255,255,0.025)",border:"1px solid rgba(255,255,255,0.07)",borderRadius:"10px",padding:"14px 16px",...extra}}>
+      {children}
+    </div>
+  );
+  const label = (text) => (
+    <div style={{fontSize:"10px",letterSpacing:"2px",color:"rgba(255,255,255,0.3)",fontFamily:"monospace",marginBottom:"8px",textTransform:"uppercase"}}>{text}</div>
+  );
+
+  return (
+    <div style={{height:"100vh",display:"flex",flexDirection:"column",background:"#0d0d0f",color:"#e0e0d8",fontFamily:"Georgia, serif",overflow:"hidden"}}>
+
+      {/* Header */}
+      <div style={{padding:"12px 16px 10px",borderBottom:"1px solid rgba(255,255,255,0.07)",flexShrink:0}}>
+        <div style={{fontSize:"9px",letterSpacing:"2.5px",color:"rgba(255,255,255,0.3)",fontFamily:"monospace",marginBottom:"2px"}}>GREEK MODES — PIANO LABORATORY</div>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+          <h1 style={{fontSize:"17px",fontWeight:700,color:"#f0f0e8",margin:0}}>Modal Internalization System</h1>
+          <span style={{fontSize:"11px",color:mode.color,fontFamily:"monospace"}}>▸ {mode.name}</span>
+        </div>
+      </div>
+
+      {/* Mode selector */}
+      <div style={{display:"flex",padding:"8px 12px",gap:"5px",borderBottom:"1px solid rgba(255,255,255,0.05)",overflowX:"auto",flexShrink:0,WebkitOverflowScrolling:"touch"}}>
+        {MODES.map((m,i) => (
+          <button key={i} onClick={()=>{setModeIdx(i);setTab("overview");}} style={{
+            padding:"5px 11px",borderRadius:"16px",border:`1.5px solid ${modeIdx===i?m.color:"rgba(255,255,255,0.1)"}`,
+            background:modeIdx===i?m.color+"22":"transparent",color:modeIdx===i?m.color:"rgba(255,255,255,0.45)",
+            cursor:"pointer",fontSize:"11px",fontWeight:modeIdx===i?700:400,fontFamily:"monospace",whiteSpace:"nowrap"
+          }}>{m.number}. {m.name}</button>
+        ))}
+      </div>
+
+      {/* Scrollable content */}
+      <div style={{flex:1,overflowY:"auto",WebkitOverflowScrolling:"touch",padding:"14px 16px",display:"flex",flexDirection:"column",gap:"12px"}}>
+
+        {/* Mode title */}
+        <div>
+          <div style={{display:"flex",alignItems:"baseline",gap:"10px",marginBottom:"2px"}}>
+            <h2 style={{margin:0,fontSize:"30px",fontWeight:700,color:mode.color}}>{mode.name}</h2>
+            <span style={{fontSize:"12px",color:"rgba(255,255,255,0.3)",fontFamily:"monospace"}}>{mode.altName}</span>
+          </div>
+          <div style={{fontSize:"12px",color:"rgba(255,255,255,0.4)",fontFamily:"monospace",letterSpacing:"1px"}}>{mode.feel}</div>
+        </div>
+
+        {/* Piano */}
+        <div style={{background:"rgba(255,255,255,0.03)",border:"1px solid rgba(255,255,255,0.08)",borderRadius:"10px",padding:"14px"}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"10px"}}>
+            <span style={{fontSize:"9px",letterSpacing:"2px",color:"rgba(255,255,255,0.25)",fontFamily:"monospace"}}>KEYBOARD — C ROOT</span>
+            <span style={{fontSize:"10px",color:mode.color,fontFamily:"monospace"}}>● {mode.characteristicNote}</span>
+          </div>
+          <Piano mode={mode} />
+        </div>
+
+        {/* Interval bar */}
+        <div style={{background:"rgba(255,255,255,0.02)",border:"1px solid rgba(255,255,255,0.06)",borderRadius:"10px",padding:"12px 14px"}}>
+          {label("Scale Formula — W=Whole  H=Half (red)")}
+          <IntervalBar mode={mode} />
+        </div>
+
+        {/* Tabs */}
+        <div style={{display:"flex",gap:"4px",flexShrink:0}}>
+          {tabs.map(t => (
+            <button key={t} onClick={()=>setTab(t)} style={{
+              padding:"6px 14px",borderRadius:"6px",border:"none",
+              background:tab===t?mode.color:"rgba(255,255,255,0.06)",
+              color:tab===t?"#000":"rgba(255,255,255,0.45)",
+              cursor:"pointer",fontSize:"10px",fontWeight:700,fontFamily:"monospace",
+              letterSpacing:"1px",textTransform:"uppercase"
+            }}>{t}</button>
+          ))}
+        </div>
+
+        {/* Tab: Overview */}
+        {tab==="overview" && <>
+          <div style={{background:"rgba(255,255,255,0.02)",borderLeft:`3px solid ${mode.color}`,borderRadius:"0 10px 10px 0",padding:"14px 16px"}}>
+            {label("Emotional Color")}
+            <p style={{margin:0,fontSize:"14px",color:mode.color,fontStyle:"italic",lineHeight:"1.5"}}>"{mode.emotionalColor}"</p>
+          </div>
+          {card(<><div style={{fontSize:"10px",letterSpacing:"2px",color:"rgba(255,255,255,0.3)",fontFamily:"monospace",marginBottom:"8px"}}>THEORY</div><p style={{margin:0,fontSize:"13px",lineHeight:"1.7",color:"rgba(255,255,255,0.75)"}}>{mode.description}</p></>)}
+          {card(<><div style={{fontSize:"10px",letterSpacing:"2px",color:"rgba(255,255,255,0.3)",fontFamily:"monospace",marginBottom:"8px"}}>LISTEN FOR</div><p style={{margin:0,fontSize:"13px",color:"rgba(255,255,255,0.7)",lineHeight:"1.6"}}>{mode.listenFor}</p></>)}
+          {card(<><div style={{fontSize:"10px",letterSpacing:"2px",color:"rgba(255,255,255,0.3)",fontFamily:"monospace",marginBottom:"8px"}}>PARENT SCALE</div><p style={{margin:0,fontSize:"13px",color:"rgba(255,255,255,0.7)"}}>{mode.parentScale}</p></>)}
+          {card(<>
+            <div style={{fontSize:"10px",letterSpacing:"2px",color:"rgba(255,255,255,0.3)",fontFamily:"monospace",marginBottom:"10px"}}>SONGS TO STUDY</div>
+            <div style={{display:"flex",flexWrap:"wrap",gap:"6px"}}>
+              {mode.songs.map((s,i)=>(
+                <span key={i} style={{padding:"4px 10px",borderRadius:"16px",background:mode.color+"18",border:`1px solid ${mode.color}44`,fontSize:"11px",color:mode.color,fontFamily:"monospace"}}>{s}</span>
+              ))}
+            </div>
+          </>)}
+        </>}
+
+        {/* Tab: Exercises */}
+        {tab==="exercises" && <>
+          {mode.exercises.map((ex,i)=>(
+            <div key={i} style={{display:"flex",gap:"12px",background:"rgba(255,255,255,0.025)",border:"1px solid rgba(255,255,255,0.07)",borderRadius:"10px",padding:"14px 16px",alignItems:"flex-start"}}>
+              <div style={{minWidth:"26px",height:"26px",borderRadius:"7px",background:mode.color,display:"flex",alignItems:"center",justifyContent:"center",fontSize:"12px",fontWeight:700,color:"#000",fontFamily:"monospace",flexShrink:0}}>{i+1}</div>
+              <p style={{margin:0,fontSize:"13px",lineHeight:"1.6",color:"rgba(255,255,255,0.8)"}}>{ex}</p>
+            </div>
+          ))}
+          <div style={{background:mode.color+"12",border:`1px solid ${mode.color}33`,borderRadius:"10px",padding:"14px 16px"}}>
+            <div style={{fontSize:"10px",color:mode.color,fontFamily:"monospace",letterSpacing:"1.5px",marginBottom:"6px"}}>SESSION GOAL</div>
+            <p style={{margin:0,fontSize:"12px",color:"rgba(255,255,255,0.6)",lineHeight:"1.6"}}>You haven't internalized a mode until you can: (1) hear it in music, (2) name the characteristic note immediately, and (3) improvise over its tonic chord without thinking about the scale.</p>
+          </div>
+        </>}
+
+        {/* Tab: Chords */}
+        {tab==="chords" && <>
+          {card(<>
+            {label("Diatonic Chords — built from C " + mode.name)}
+            <div style={{display:"flex",flexWrap:"wrap",gap:"7px"}}>
+              {mode.chords.map((ch,i)=>(
+                <div key={i} style={{padding:"7px 12px",borderRadius:"7px",background:i===0?mode.color+"33":"rgba(255,255,255,0.05)",border:`1px solid ${i===0?mode.color:"rgba(255,255,255,0.1)"}`,textAlign:"center"}}>
+                  <div style={{fontSize:"9px",color:"rgba(255,255,255,0.3)",fontFamily:"monospace",marginBottom:"2px"}}>{["I","II","III","IV","V","VI","VII"][i]}</div>
+                  <div style={{fontSize:"13px",fontWeight:700,color:i===0?mode.color:"rgba(255,255,255,0.8)",fontFamily:"monospace"}}>{ch}</div>
+                </div>
+              ))}
+            </div>
+          </>)}
+          <div style={{background:mode.color+"12",border:`1px solid ${mode.color}33`,borderRadius:"10px",padding:"16px"}}>
+            <div style={{fontSize:"10px",color:mode.color,fontFamily:"monospace",letterSpacing:"1.5px",marginBottom:"8px"}}>KEY PROGRESSION</div>
+            <div style={{fontSize:"18px",fontWeight:700,color:mode.color,fontFamily:"monospace",marginBottom:"6px"}}>{mode.progression}</div>
+            <p style={{margin:0,fontSize:"12px",color:"rgba(255,255,255,0.5)",fontStyle:"italic"}}>{mode.progressionMood}</p>
+          </div>
+          {card(<>
+            {label("Practice Tip")}
+            <p style={{margin:0,fontSize:"13px",color:"rgba(255,255,255,0.65)",lineHeight:"1.6"}}>Loop the key progression at 60bpm. Left hand plays chords, right hand improvises using only notes from C {mode.name}. The goal is to feel the modal center — not think about it.</p>
+          </>)}
+        </>}
+
+        {/* Tab: Compare */}
+        {tab==="compare" && <>
+          {card(<>
+            {label("All Modes from C — spot the differences")}
+            <div style={{display:"flex",flexDirection:"column",gap:"8px"}}>
+              {MODES.map((m,i)=>{
+                const isActive = i===modeIdx;
+                return (
+                  <div key={i} onClick={()=>setModeIdx(i)} style={{
+                    display:"flex",alignItems:"center",gap:"10px",padding:"8px 10px",borderRadius:"7px",
+                    background:isActive?m.color+"18":"transparent",border:`1px solid ${isActive?m.color+"55":"transparent"}`,cursor:"pointer"
+                  }}>
+                    <div style={{minWidth:"70px",fontSize:"11px",fontWeight:700,color:isActive?m.color:"rgba(255,255,255,0.35)",fontFamily:"monospace"}}>{m.name}</div>
+                    <div style={{display:"flex",gap:"4px",flexWrap:"wrap"}}>
+                      {m.semitones.map((s,j)=>{
+                        const diffFromIonian = !MODES[0].semitones.includes(s);
+                        const isChar = m.characteristic.includes(s);
+                        return (
+                          <span key={j} style={{fontSize:"9px",fontWeight:700,fontFamily:"monospace",color:isChar?m.color:diffFromIonian&&i>0?"#ff6b6b":"rgba(255,255,255,0.3)",minWidth:"20px",textAlign:"center"}}>{NOTE_NAMES[s]}</span>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <p style={{margin:"10px 0 0",fontSize:"10px",color:"rgba(255,255,255,0.2)",fontFamily:"monospace"}}>● COLORED = characteristic note &nbsp;|&nbsp; RED = differs from Ionian</p>
+          </>)}
+          {card(<>
+            {label("Internalization Method")}
+            <p style={{margin:0,fontSize:"12px",color:"rgba(255,255,255,0.6)",lineHeight:"1.8"}}>
+              1. Master Ionian and Aeolian first — all other modes live between them.<br/>
+              2. Learn each mode as a <em style={{color:"rgba(255,255,255,0.85)"}}>modification</em> of major or minor — not as a new scale.<br/>
+              3. Dorian = minor + raised 6th. Mixolydian = major + flat 7th. etc.<br/>
+              4. Link each mode to a <em style={{color:"rgba(255,255,255,0.85)"}}>real song</em> — your ear is the real teacher.<br/>
+              5. Improvise over each mode's <em style={{color:"rgba(255,255,255,0.85)"}}>characteristic chord</em> for 10 min per session.
+            </p>
+          </>)}
+        </>}
+
+        {/* Bottom padding */}
+        <div style={{height:"16px"}} />
+      </div>
+
+      {/* Footer nav */}
+      <div style={{borderTop:"1px solid rgba(255,255,255,0.07)",padding:"10px 16px",display:"flex",justifyContent:"space-between",alignItems:"center",flexShrink:0,background:"rgba(13,13,15,0.97)"}}>
+        <button onClick={()=>{if(modeIdx>0){setModeIdx(modeIdx-1);setTab("overview");}}} disabled={modeIdx===0} style={{
+          padding:"7px 14px",borderRadius:"7px",border:"1px solid rgba(255,255,255,0.1)",background:"transparent",
+          color:modeIdx===0?"rgba(255,255,255,0.2)":"rgba(255,255,255,0.65)",cursor:modeIdx===0?"not-allowed":"pointer",fontSize:"11px",fontFamily:"monospace"
+        }}>← {modeIdx>0?MODES[modeIdx-1].name:"—"}</button>
+
+        <div style={{display:"flex",gap:"6px"}}>
+          {MODES.map((m,i)=>(
+            <div key={i} onClick={()=>{setModeIdx(i);setTab("overview");}} style={{
+              width:"8px",height:"8px",borderRadius:"50%",
+              background:i===modeIdx?m.color:"rgba(255,255,255,0.12)",cursor:"pointer"
+            }} />
+          ))}
+        </div>
+
+        <button onClick={()=>{if(modeIdx<MODES.length-1){setModeIdx(modeIdx+1);setTab("overview");}}} disabled={modeIdx===MODES.length-1} style={{
+          padding:"7px 14px",borderRadius:"7px",border:"1px solid rgba(255,255,255,0.1)",background:"transparent",
+          color:modeIdx===MODES.length-1?"rgba(255,255,255,0.2)":"rgba(255,255,255,0.65)",cursor:modeIdx===MODES.length-1?"not-allowed":"pointer",fontSize:"11px",fontFamily:"monospace"
+        }}>{modeIdx<MODES.length-1?MODES[modeIdx+1].name:"—"} →</button>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
